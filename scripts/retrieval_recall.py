@@ -1,6 +1,6 @@
 """Measure retrieval quality with the real embedding model. No LLM needed.
 
-Reports, for dense-only, hybrid (dense + sparse) and hybrid + rerank:
+Reports, for dense-only and hybrid (dense + sparse):
   - recall@1 / @3 / @top_k: is an expected KB id ranked 1st / in the top 3 /
     in the top_k actually sent to the LLM?
   - best-score spread: answerable questions vs off-topic / KB-gap ones
@@ -24,8 +24,8 @@ sys.path.insert(0, str(ROOT))
 from embedder import Embedder  # noqa: E402
 from retriever import Retriever  # noqa: E402
 
-# (label, sparse_weight, rerank); the rerank row runs only if a reranker is configured
-SETTINGS = [("dense", 0.0, False), ("hybrid", None, False), ("rerank", None, True)]
+# (label, sparse_weight)
+SETTINGS = [("dense", 0.0), ("hybrid", None)]
 
 
 def load_dev():
@@ -51,13 +51,13 @@ def load_eval():
     return answerable, decline
 
 
-def report(name, retriever, embs, answerable, decline, weight, rerank):
+def report(name, retriever, embs, answerable, decline, weight):
     k = retriever.top_k
     hits1 = hits3 = hitsk = 0
     misses, best_ok = [], []
     t = time.time()
     for (text, expected), emb in zip(answerable, embs["ans"]):
-        top = retriever.search(emb, query_text=text, k=max(k, 3), sparse_weight=weight, rerank=rerank)
+        top = retriever.search(emb, k=max(k, 3), sparse_weight=weight)
         ids = [h.id for h in top]
         best_ok.append(top[0].score)
         hits1 += ids[0] in expected
@@ -68,8 +68,8 @@ def report(name, retriever, embs, answerable, decline, weight, rerank):
         elif ids[0] not in expected:
             pos = next(n for n, i in enumerate(ids, 1) if i in expected)
             misses.append((text, expected, f"(ranked #{pos})"))
-    best_no = [retriever.search(e, query_text=q, k=1, sparse_weight=weight, rerank=rerank)[0].score
-               for q, e in zip(decline, embs["dec"])]
+    best_no = [retriever.search(e, k=1, sparse_weight=weight)[0].score
+               for e in embs["dec"]]
     ms = (time.time() - t) / (len(answerable) + len(decline)) * 1000
 
     n = len(answerable)
@@ -98,10 +98,8 @@ def main():
         per_q = (time.time() - t) / (len(answerable) + len(decline))
         print(f"\n{name}: {len(answerable)} answerable, {len(decline)} decline  "
               f"(~{per_q * 1000:.0f} ms/query embed, batched)")
-        for label, w, rerank in SETTINGS:
-            if rerank and retriever.reranker is None:
-                continue
-            report(label, retriever, embs, answerable, decline, w, rerank)
+        for label, w in SETTINGS:
+            report(label, retriever, embs, answerable, decline, w)
 
 
 if __name__ == "__main__":

@@ -1,14 +1,13 @@
 """run_eval.py: run the versions, build a blind scoring sheet, print the results table.
 
-  .venv/bin/python run_eval.py --run small_model mine_no_escalation   # real LLM calls
+  .venv/bin/python run_eval.py --run mine  # real LLM calls (baseline: baseline.py)
   .venv/bin/python run_eval.py --sheet     # blind sheet for hand scoring
   .venv/bin/python run_eval.py             # results table (uses scores if filled)
 
-Versions (each adds one lever to the row above):
-  baseline            baseline.py as given: Kimi K3, whole KB every time
-  small_model         same prompt + whole KB, GLM-4.7 Flash instead of Kimi
-  mine_no_escalation  router + templates + top-5 KB + short answers, Flash only
-  mine                mine_no_escalation + Kimi K3 for angry / weak-KB questions
+Versions:
+  baseline  baseline.py as given: Kimi K3, whole KB every time
+  mine      router + templates + top-5 KB + short answers on GLM-4.7 Flash,
+            Kimi K3 only for angry / weak-KB questions
 
 Blind scoring: answers from every version are shuffled per question and given
 neutral ids (Q07-b). Identical answers (e.g. the same template) share one id,
@@ -32,10 +31,8 @@ SCORING = ROOT / "eval" / "scoring"
 TABLE_OUT = ROOT / "eval" / "results_table.md"
 
 VERSIONS = {  # order = table order
-    "baseline": "Baseline (Kimi K3, whole KB)",
-    "small_model": "+ Small model (GLM Flash, whole KB)",
-    "mine_no_escalation": "+ Router, templates, top-5 KB, short answers",
-    "mine": "+ Escalation to Kimi K3 (final)",
+    "baseline": "Baseline",
+    "mine": "Mine",
 }
 SEED = 2026
 
@@ -58,24 +55,8 @@ def run_version(version: str, fake: bool = False) -> list[dict]:
         import baseline
         return [baseline.answer(q) for q in questions]
 
-    if version == "small_model":
-        import time
-        import baseline
-        from llm import call_llm
-        out = []
-        for q in questions:
-            start = time.time()
-            r = call_llm(baseline.SYSTEM_PROMPT.format(kb=baseline.load_kb()), q,
-                         model="fake" if fake else "default", max_tokens=2048)
-            out.append({"question": q, "answer": r.text, "input_tokens": r.input_tokens,
-                        "output_tokens": r.output_tokens, "latency_s": round(time.time() - start, 2),
-                        "stop_reason": r.stop_reason, "cache_read_tokens": r.cache_read_tokens,
-                        "cache_write_tokens": r.cache_write_tokens,
-                        "cost_inr": round(r.cost_inr, 5), "model": r.model})
-        return out
-
     from mine import Pipeline
-    pipe = Pipeline(fake=fake, escalate=(version == "mine"))
+    pipe = Pipeline(fake=fake)
     pipe.router.route("warm up")  # load models before timing (cold start excluded)
     return [pipe.answer(q) for q in questions]
 

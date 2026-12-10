@@ -80,7 +80,8 @@ class Pipeline:
         self.fake = fake
         self.escalate = escalate  # False = always the small model (ablation row)
 
-    def answer(self, question: str) -> dict:
+    def answer(self, question: str, escalate: bool | None = None) -> dict:
+        """escalate: per-call override of self.escalate (the demo UI's switch)."""
         start = time.time()
         d = self.router.route(question)
         route_s = time.time() - start
@@ -97,7 +98,8 @@ class Pipeline:
                     "model": "template", "escalated": "", "stop_reason": "template",
                     "latency_s": round(time.time() - start, 2)}
 
-        reason = should_escalate(d) if self.escalate else ""
+        use_escalation = self.escalate if escalate is None else escalate
+        reason = should_escalate(d) if use_escalation else ""
         role = "escalation" if reason else "default"
         model = "fake" if self.fake else CFG["models"][role]
         r = call_llm(build_prompt(d, self.kb_by_id), question, model=model,

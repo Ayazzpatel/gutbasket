@@ -102,3 +102,14 @@ def test_output_has_baseline_fields():
     for key in ("question", "answer", "input_tokens", "output_tokens", "latency_s",
                 "stop_reason", "cost_inr", "model"):
         assert key in out
+
+
+def test_answer_escalate_override(monkeypatch):
+    calls = capture(monkeypatch)
+    d = decision(kb=(("kb-001", 0.45),))            # weak match: would escalate
+    pipe = mine.Pipeline(router=StubRouter(d), fake=True)
+    pipe.answer("q", escalate=False)
+    pipe.answer("q")
+    off = mine.Pipeline(router=StubRouter(d), fake=True, escalate=False)
+    off.answer("q", escalate=True)
+    assert [c["max_tokens"] for c in calls] == [300, 1024, 1024]

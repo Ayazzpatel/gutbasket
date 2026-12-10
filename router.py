@@ -153,7 +153,7 @@ class Router:
 
         emb = self.embedder.encode_one(norm.clean)
         scores, nearest = self.intent_scores(emb.dense)
-        kb_hits = self.retriever.search(emb, query_text=norm.clean)
+        kb_hits = self.retriever.search(emb)
         route, layer, margin = decide(scores, kb_hits[0].score, self.th)
         top = max(scores, key=scores.get)
         return Decision(route=route, layer=layer, lang=self.flags.lang(norm.clean),

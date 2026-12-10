@@ -3,3 +3,9 @@
 .cache/
 __pycache__/
 .pytest_cache/
+web/node_modules/
+web/dist/
+data/
+
+# assignment brief: not part of the repo
+*.pdf

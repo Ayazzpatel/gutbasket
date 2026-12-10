@@ -1,0 +1,11 @@
+.git
+.venv
+.env
+.cache
+data
+**/__pycache__
+.pytest_cache
+web/node_modules
+web/dist
+*.pdf
+results_fake_*.json

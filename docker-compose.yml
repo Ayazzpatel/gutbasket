@@ -1,0 +1,28 @@
+# EC2 deployment: Caddy (HTTPS, automatic certificate) -> app.
+#   cp .env.example .env   # fill DEMO_TOKEN, DOMAIN; AWS creds only if no instance role
+#   docker compose up -d --build
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      FORWARDED_ALLOW_IPS: "*"     # safe: the app port is reachable only through Caddy
+    volumes:
+      - spend:/app/data            # daily spend survives restarts and redeploys
+    restart: unless-stopped
+    mem_limit: 3500m
+
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [app]
+    restart: unless-stopped
+
+volumes:
+  spend:
+  caddy_data:

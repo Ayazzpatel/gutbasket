@@ -1,0 +1,18 @@
+{$DOMAIN} {
+	# Compress static files only: compression could buffer the /api stream.
+	@static not path /api/*
+	encode @static zstd gzip
+
+	# flush_interval -1: send each NDJSON line to the browser as it arrives.
+	reverse_proxy app:8000 {
+		flush_interval -1
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		X-Robots-Tag "noindex, nofollow"
+	}
+}
