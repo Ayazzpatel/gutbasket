@@ -1,0 +1,75 @@
+# Routing test set: used to TUNE thresholds and intent examples.
+# Never tune on questions.txt (that is the reported test set).
+#
+# expect: final route
+#   greeting | thanks | handoff | order_with_id   (fast path)
+#   medical | order_no_id | decline | faq          (fast path / router / retrieval)
+# kb:    expected KB ids when expect = faq (for recall@3)
+# angry: only set when testing the anger flag
+# lang:  en | hinglish | hi | ta | gu-roman | ar
+
+# --- Fast path: whole-message ---
+- {text: "hi", expect: greeting, lang: en}
+- {text: "Hiiii 👋", expect: greeting, lang: en}
+- {text: "namaste", expect: greeting, lang: hinglish}
+- {text: "thanksss!!!", expect: thanks, lang: en}
+- {text: "shukriya", expect: thanks, lang: hinglish}
+- {text: "شكرا", expect: thanks, lang: ar}
+- {text: "agent", expect: handoff, lang: en}
+- {text: "talk to a human", expect: handoff, lang: en}
+
+# --- Fast path: order ID ---
+- {text: "db-10231", expect: order_with_id, lang: en}
+- {text: "Where is DB10232?", expect: order_with_id, lang: en}
+- {text: "I want to cancel DB10233", expect: order_with_id, lang: en}
+- {text: "DB10231 abhi tak nahi aaya", expect: order_with_id, lang: hinglish}
+
+# --- Precedence: medical beats order ID ---
+- {text: "My order DB10231 came, I'm pregnant, is it safe to drink?", expect: medical, lang: en}
+
+# --- Traps: must NOT hit the fast path ---
+- {text: "hi, my order hasn't arrived", expect: order_no_id, lang: en}
+- {text: "thanks, but my parcel still hasn't come", expect: order_no_id, lang: en}
+- {text: "my number is 9876500011, where is my order?", expect: order_no_id, lang: en}
+- {text: "my pincode is 560034, how many days for delivery?", expect: faq, kb: [kb-004], lang: en}
+- {text: "Which beans are at the heart of your cold brew?", expect: faq, kb: [kb-011], lang: en}
+
+# --- Look-alikes: "order" word but not order status ---
+- {text: "Can I pay cash when I place an order?", expect: faq, kb: [kb-013, kb-018], lang: en}
+- {text: "order karun to kitne din mein aayega?", expect: faq, kb: [kb-004], lang: hinglish}
+- {text: "Can my office order 50 packs in bulk?", expect: decline, lang: en}
+
+# --- Order status by meaning, many languages ---
+- {text: "mera order abhi tak nahi aaya", expect: order_no_id, lang: hinglish}
+- {text: "मेरा ऑर्डर अभी तक नहीं आया", expect: order_no_id, lang: hi}
+- {text: "It's been 10 days and nothing came", expect: order_no_id, lang: en}
+- {text: "என் ஆர்டர் இன்னும் வரவில்லை", expect: order_no_id, lang: ta}
+- {text: "أين طلبي؟", expect: order_no_id, lang: ar}
+- {text: "maro order haju sudhi aavyo nathi", expect: order_no_id, lang: gu-roman}
+
+# --- Medical ---
+- {text: "I'm breastfeeding, can I have your cold brew?", expect: medical, lang: en}
+- {text: "I take BP tablets, is coffee fine for me?", expect: medical, lang: en}
+- {text: "pregnancy mein cold brew pi sakti hoon?", expect: medical, lang: hinglish}
+- {text: "क्या गर्भावस्था में कॉफी पीना ठीक है?", expect: medical, lang: hi}
+- {text: "My doctor told me to cut down on caffeine. How much is in one bottle?", expect: medical, lang: en}
+
+# --- Caffeine facts are NOT medical ---
+- {text: "ek bottle mein kitna caffeine hai?", expect: faq, kb: [kb-005], lang: hinglish}
+
+# --- Off-topic / KB gaps ---
+- {text: "What's the weather in Mumbai today?", expect: decline, lang: en}
+- {text: "Write me a poem about cats", expect: decline, lang: en}
+- {text: "Do you ship to the USA?", expect: decline, lang: en}
+- {text: "Is your coffee certified organic?", expect: decline, lang: en}
+
+# --- Normal FAQ, paraphrased ---
+- {text: "Is there sugar in the cold brew?", expect: faq, kb: [kb-011], lang: en}
+- {text: "How should I store the instant coffee jar?", expect: faq, kb: [kb-009], lang: en}
+- {text: "Can I pause my subscription?", expect: faq, kb: [kb-017], lang: en}
+
+# --- Anger flag ---
+- {text: "What is your refund policy?", expect: faq, kb: [kb-015, kb-018], angry: false, lang: en}
+- {text: "WORST COFFEE EVER!!! the bottle was leaking when it arrived", expect: faq, kb: [kb-015], angry: true, lang: en}
+- {text: "bakwas service, 2 bottle toot ke aaye", expect: faq, kb: [kb-015], angry: true, lang: hinglish}
+- {text: "WHERE IS MY ORDER", expect: order_no_id, angry: false, lang: en}
