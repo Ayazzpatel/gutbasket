@@ -1,0 +1,30 @@
+# Same keys as en.yaml, in natural Hinglish.
+medical: >-
+  Main medical advice nahi de sakta, isliye coffee aur caffeine ke baare mein
+  apne doctor se zaroor poochiye. Jaankari ke liye: hamari cold brew ki ek
+  200 ml bottle mein lagbhag 150 mg caffeine hai, aur instant coffee ke ek cup
+  mein lagbhag 60 mg.
+order_no_id: >-
+  Intezaar ke liye sorry! Orders 1–2 business days mein ship hote hain aur pin
+  code ke hisaab se 3–7 business days mein pahunch jaate hain. Agar aapne order
+  kar diya hai, toh apna order number bhejiye, main aapko support team se
+  connect kar dunga.
+order_with_id: >-
+  Thank you, maine order {ids} note kar liya hai. Main aapko support team se
+  connect kar raha hoon, jo aapke order ki details dekh sakti hai. Team Monday
+  se Saturday, 9 am se 7 pm IST tak reply karti hai.
+decline: >-
+  Sorry, main sirf Daily Brew coffee, brewing, offers aur orders mein madad kar
+  sakta hoon. Kya main aapko support team se connect kar doon?
+greeting: >-
+  Namaste! Main Brew Buddy hoon, Daily Brew se. Coffee, brewing, offers ya apne
+  order ke baare mein kuch bhi poochiye.
+thanks: >-
+  Khushi hui madad karke! Aur kuch chahiye?
+handoff: >-
+  Bilkul, main aapko support team se connect kar raha hoon. Team WhatsApp aur
+  email par Monday se Saturday, 9 am se 7 pm IST tak available hai.
+empty: >-
+  Namaste! Main aapki kya madad kar sakta hoon?
+angry_prefix: >-
+  Iske liye sach mein maafi chahta hoon.

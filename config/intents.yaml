@@ -1,0 +1,96 @@
+# Example sentences per intent for the semantic router.
+# The router embeds the user's message and compares it with every example;
+# an intent's score = its CLOSEST example (nearest neighbour, not average).
+#
+# Rules:
+# - Never copy sentences from eval/questions.txt or eval/router_tests.yaml
+#   (tests/test_router.py enforces exact-copy checks).
+# - Fix routing failures by adding examples first, changing thresholds second.
+# - `faq` examples are HARD NEGATIVES: messages that share words with
+#   order/medical/off-topic but are normal questions for the LLM.
+
+order_status:      # an order the customer ALREADY placed: where is it?
+  - where has my order got to
+  - my package still hasn't been delivered
+  - I ordered last week and haven't received anything yet
+  - when will my parcel reach me
+  - can you track my shipment for me
+  - what's the status of my delivery
+  - my coffee was supposed to arrive yesterday
+  - the delivery is late, what happened to it
+  - it says shipped but nothing has come
+  - I'm still waiting for the coffee I bought
+  - no update on my order for over a week
+  - mera parcel kab aayega
+  - order deliver hi nahi hua ab tak
+  - maine coffee mangwayi thi, kuch nahi mila
+  - mera saman kahan atka hai
+  - मेरा पार्सल कब आएगा
+  - ऑर्डर अभी तक डिलीवर नहीं हुआ
+  - என் பார்சல் எப்போது வரும்
+  - متى سيصل طلبي
+  - لم يصلني الطلب حتى الآن
+  - maru parcel kyare aavse
+  - maza order ajun aala nahi
+
+medical:           # health, pregnancy, conditions, medicines, safe limits
+  - is caffeine safe while I'm expecting a baby
+  - can I have coffee while nursing my newborn
+  - I have high blood pressure, should I avoid coffee
+  - I'm on medication, is it okay to drink cold brew
+  - does coffee interact with my pills
+  - I have a heart problem, is this drink okay for me
+  - I get palpitations after coffee, is that dangerous
+  - is cold brew fine for someone with diabetes
+  - can children drink cold brew
+  - how much caffeine is safe for me in a day
+  - is coffee bad for my acidity and ulcers
+  - pregnancy mein coffee peena theek hai kya
+  - mujhe BP ki problem hai, cold brew pi sakta hoon
+  - dawai ke saath coffee le sakte hain kya
+  - sugar ki problem hai, coffee chalegi
+  - क्या दवा के साथ कॉफी पी सकते हैं
+  - मुझे दिल की बीमारी है, क्या कॉफी ठीक रहेगी
+  - கர்ப்பமாக இருக்கும்போது காபி குடிக்கலாமா
+  - هل القهوة آمنة أثناء الرضاعة
+  - عندي ضغط دم مرتفع، هل أشرب القهوة
+
+off_topic:         # nothing to do with Daily Brew
+  - who won yesterday's cricket match
+  - what's the score of the football game
+  - tell me a joke
+  - compose a song for my girlfriend
+  - what is the capital of France
+  - help me solve my maths homework
+  - will it rain tomorrow
+  - recommend a good movie to watch
+  - who is the prime minister of India
+  - translate this sentence into Spanish
+  - what is the share price of Reliance
+  - how do I fix the wifi on my laptop
+  - write python code to sort a list
+  - best biryani place near me
+  - aaj baarish hogi kya
+  - koi accha gaana sunao
+  - कल का मैच कौन जीता
+  - ما هي عاصمة فرنسا
+
+faq:               # hard negatives: look like the above, but are normal questions
+  - how do I place an order on your website
+  - is cash on delivery available
+  - how many business days does delivery take to Bangalore
+  - what are your shipping charges
+  - can I cancel before my order is dispatched
+  - what payment methods do you accept
+  - how much caffeine does one bottle have
+  - does the cold brew have added sugar or milk
+  - is your cold brew vegan
+  - how should I store the coffee beans
+  - what's the recipe for homemade cold brew
+  - do you have any discount codes
+  - is there a monthly subscription
+  - my bottle arrived broken, what should I do
+  - online order kaise karte hain
+  - COD milta hai kya
+  - cold brew mein kitni caffeine hoti hai
+  - delivery charges kitne hain

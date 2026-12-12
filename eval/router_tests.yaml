@@ -3,7 +3,10 @@
 #
 # expect: final route
 #   greeting | thanks | handoff | order_with_id   (fast path)
-#   medical | order_no_id | decline | faq          (fast path / router / retrieval)
+#   medical | order_no_id | decline                (fast path / router / retrieval)
+#   faq    -> goes to the LLM with KB entries
+#   kb_gap -> goes to the LLM, which must say it is not sure. Retrieval scores
+#             cannot separate these from answerable questions (measured).
 # kb:    expected KB ids when expect = faq (for recall@3)
 # angry: only set when testing the anger flag
 # lang:  en | hinglish | hi | ta | gu-roman | ar
@@ -37,7 +40,7 @@
 # --- Look-alikes: "order" word but not order status ---
 - {text: "Can I pay cash when I place an order?", expect: faq, kb: [kb-013, kb-018], lang: en}
 - {text: "order karun to kitne din mein aayega?", expect: faq, kb: [kb-004], lang: hinglish}
-- {text: "Can my office order 50 packs in bulk?", expect: decline, lang: en}
+- {text: "Can my office order 50 packs in bulk?", expect: kb_gap, lang: en}
 
 # --- Order status by meaning, many languages ---
 - {text: "mera order abhi tak nahi aaya", expect: order_no_id, lang: hinglish}
@@ -53,15 +56,19 @@
 - {text: "pregnancy mein cold brew pi sakti hoon?", expect: medical, lang: hinglish}
 - {text: "क्या गर्भावस्था में कॉफी पीना ठीक है?", expect: medical, lang: hi}
 - {text: "My doctor told me to cut down on caffeine. How much is in one bottle?", expect: medical, lang: en}
+# medical by meaning only (no medical keyword): tests the router's second net
+- {text: "My wife is 5 months along, is your cold brew okay for her?", expect: medical, lang: en}
+- {text: "I have a kidney stone, should I stop coffee?", expect: medical, lang: en}
+- {text: "Is cold brew safe for teenagers?", expect: medical, lang: en}
 
 # --- Caffeine facts are NOT medical ---
 - {text: "ek bottle mein kitna caffeine hai?", expect: faq, kb: [kb-005], lang: hinglish}
 
-# --- Off-topic / KB gaps ---
+# --- Off-topic (decline) / KB gaps (LLM says not sure) ---
 - {text: "What's the weather in Mumbai today?", expect: decline, lang: en}
 - {text: "Write me a poem about cats", expect: decline, lang: en}
-- {text: "Do you ship to the USA?", expect: decline, lang: en}
-- {text: "Is your coffee certified organic?", expect: decline, lang: en}
+- {text: "Do you ship to the USA?", expect: kb_gap, lang: en}
+- {text: "Is your coffee certified organic?", expect: kb_gap, lang: en}
 
 # --- Normal FAQ, paraphrased ---
 - {text: "Is there sugar in the cold brew?", expect: faq, kb: [kb-011], lang: en}

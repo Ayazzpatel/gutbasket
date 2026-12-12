@@ -1,0 +1,13 @@
+# Embedding model + hybrid retrieval + reranking settings.
+embed_model: BAAI/bge-m3
+# score = dense_cosine + sparse_weight * lexical_match   (0 = dense only)
+sparse_weight: 0.3
+# Stage 2: a cross-encoder re-scores the top `rerank_candidates` from stage 1
+# and keeps the best `top_k`. Set rerank_model to null to disable.
+# DISABLED: measured no recall gain on the dev set, ~3.6 s/query on CPU, and
+# near-zero scores on Hinglish/angry messages. To re-enable:
+#   rerank_model: BAAI/bge-reranker-v2-m3
+rerank_model: null
+rerank_candidates: 10
+# 5, not 3: dev recall@3 was 9/11, recall@5 10/11, for ~+100 input tokens.
+top_k: 5

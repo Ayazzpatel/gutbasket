@@ -1,0 +1,40 @@
+# Semantic router settings. Thresholds are tuned on eval/router_tests.yaml
+# with scripts/tune_router.py -- never on eval/questions.txt.
+
+# Values chosen from scripts/tune_router.py output (scores are BGE-M3 cosine).
+thresholds:
+  medical: 0.65        # must be the top intent; no margin needed (wide net)
+  order_status: 0.60   # must be top intent AND beat the runner-up by `margin`
+  off_topic: 0.58      # same rule as order_status
+  margin: 0.10         # 0.05 let "pincode ..., how many days for delivery?" through
+                       # as order status (margin 0.06); real order cases are >= 0.11
+  kb_min: 0.40         # best KB score below this -> decline (clearly unrelated)
+
+angry:
+  threshold: 2         # angry = score >= threshold
+  # +2 per lexicon hit (regex stems, not starting mid-word)
+  lexicon:
+    - worst
+    - pathetic
+    - useless
+    - ridiculous
+    - disgusting
+    - horrible
+    - terrible
+    - fraud
+    - scam
+    - cheat
+    - waste of money
+    - never (buying|ordering) again
+    - bakwas
+    - bekaa?r
+    - ghatiya
+    - faltu
+  # +1 if "!!" / "??" appears; +1 if mostly CAPS (>= 10 Latin letters, > 60% upper)
+
+# Romanised Hindi words: >= 2 hits in a Latin-script message -> "hinglish".
+hinglish_words: [hai, hain, kya, kaise, kab, kitne, kitna, kitni, nahi, nahin, mera,
+  meri, mere, mujhe, aaya, aayi, aayega, chalega, karun, karna, karein, ke, ki, ka,
+  mein, se, toh, bhi, abhi, tak, batao, chahiye, kahan, kyun, aur, wala, wali, din,
+  sakta, sakti, sakte, hoon, raha, rahi, gaya, diya, bakwas, yaar, bhai, khulne, baad,
+  milega, milta, theek, accha]

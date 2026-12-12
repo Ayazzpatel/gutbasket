@@ -1,0 +1,28 @@
+# Fixed replies for routes that skip the LLM. Facts must match the KB
+# (tests/test_templates.py checks every number against kb/).
+medical: >-
+  I'm not able to give medical advice, so please check with your doctor about
+  coffee and caffeine. For reference, one 200 ml bottle of our cold brew has
+  about 150 mg of caffeine, and one cup of our instant coffee has about 60 mg.
+order_no_id: >-
+  Sorry for the wait! Orders ship in 1–2 business days and usually arrive in
+  3–7 business days, depending on your pin code. If you've already placed an
+  order, please share your order number and I'll connect you to our support team.
+order_with_id: >-
+  Thanks, I've noted order {ids}. I'm connecting you to our support team, who
+  can see your order details. They reply Monday to Saturday, 9 am to 7 pm IST.
+decline: >-
+  Sorry, I can only help with Daily Brew coffee, brewing, offers and orders.
+  Would you like me to connect you to our support team?
+greeting: >-
+  Hi! I'm Brew Buddy from Daily Brew. Ask me about our coffee, brewing, offers
+  or your order.
+thanks: >-
+  Happy to help! Anything else I can do for you?
+handoff: >-
+  Sure, I'm connecting you to our support team. They're available on WhatsApp
+  and email, Monday to Saturday, 9 am to 7 pm IST.
+empty: >-
+  Hi! How can I help you today?
+angry_prefix: >-
+  I'm really sorry about this.
