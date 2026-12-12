@@ -1,0 +1,35 @@
+# LLM models and prices. Every number here feeds the README results table.
+provider: bedrock            # region / credentials come from .env (see .env.example)
+
+# USD per 1M tokens, Amazon Bedrock on-demand prices (from the Bedrock console).
+price_date: 2026-12-12
+models:
+  kimi-k3:
+    id: us.moonshotai.kimi-k3   # inference profile: on-demand model ID is not supported
+    input_per_m: 3.30
+    output_per_m: 16.50
+    temperature: null        # not supported by this model on Bedrock (ValidationException)
+    extra_request: {}        # defaults (naive baseline): thinking left as the model's default
+  glm-4.7-flash:
+    id: zai.glm-4.7-flash
+    input_per_m: 0.07
+    output_per_m: 0.40
+    temperature: 0.0
+    extra_request: {}        # smoke test: returned no reasoning blocks by default
+  fake:                      # offline / tests; never in reported numbers
+    id: fake
+    input_per_m: 0.0
+    output_per_m: 0.0
+    temperature: 0.0
+    extra_request: {}
+
+roles:
+  baseline: kimi-k3          # the PDF's "always uses a big model"
+  default: glm-4.7-flash     # mine: small by default
+  escalation: kimi-k3        # mine: big only when needed
+
+# Currency conversion for the cost column.
+# UPDATE to the mid-market rate on the day of the final run, and record the date.
+usd_inr: 95.0
+usd_inr_date: 2026-12-12
+usd_inr_source: placeholder (mid-2026 range ~94-96); verify on Wise/XE before the final run

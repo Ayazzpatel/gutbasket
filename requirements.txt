@@ -3,5 +3,7 @@
 torch
 FlagEmbedding
 numpy
+boto3
+python-dotenv
 pyyaml>=6.0
 pytest>=8.0
