@@ -1,0 +1,12 @@
+# mine.py settings (the optimised pipeline).
+models:
+  default: default          # role from models.yaml -> GLM-4.7 Flash
+  escalation: escalation    # role from models.yaml -> Kimi K3
+max_tokens:
+  default: 300              # short answers: output tokens are ~93% of the baseline's cost
+  escalation: 1024          # Kimi's reasoning counts as output; don't truncate it
+escalate_when:
+  # Best KB score below this (but above router kb_min) = weak evidence:
+  # the big model is better at saying "not sure" than inventing an answer.
+  kb_score_below: 0.50
+  angry: true               # upset customers get the better model
