@@ -1,0 +1,11 @@
+# Structural IDs. Matched case-insensitively on the normaliser's `match` view,
+# never inside a longer alphanumeric run. Matches are canonicalised to upper
+# case without separators (db-10231 -> DB10231).
+# The business defines these formats: Daily Brew order IDs are DB + 5 digits
+# today (7 allowed for growth). AWBs only with a known courier prefix, so phone
+# numbers and pin codes are never mistaken for IDs.
+order_id:
+  - 'db[- ]?\d{5,7}'
+awb:
+  - 'dl\d{6,12}'   # Delhivery
+  - 'bd\d{6,12}'   # BlueDart

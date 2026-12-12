@@ -1,0 +1,88 @@
+# Fast-path keywords. Keep this file SHORT: every entry needs a test in
+# tests/test_fastpath.py.
+
+# Medical backstop: wide net on purpose (a false alarm only gives a careful
+# "ask your doctor" reply; a miss could give medical advice).
+# Regex stems, searched anywhere in the message but never starting mid-word
+# for Latin text. Bare "heart" / "sugar" are NOT here: "heart of your cold
+# brew" and "sugar in cold brew" are not medical.
+medical:
+  en:
+    - 'pregnan'
+    - 'breast ?feed'
+    - 'lactat'
+    - 'heart (condition|problem|disease|issue|patient)'
+    - 'bp\b'
+    - 'blood pressure'
+    - 'hypertension'
+    - 'diabet'
+    - 'medicine'
+    - 'medication'
+    - 'tablets?\b'
+    - 'pills?\b'
+    - 'doctor'
+    - 'palpitation'
+    - 'anxiety'
+    - 'insomnia'
+  hinglish:
+    - 'dawai'
+    - 'dawa\b'
+    - 'garbh'
+    - 'dil ki bimari'
+    - 'sugar ki bimari'
+  hi:
+    - 'गर्भ'
+    - 'दवा'
+    - 'डॉक्टर'
+    - 'दिल की बीमारी'
+    - 'मधुमेह'
+  ar:
+    - 'حامل'
+    - 'دواء'
+    - 'طبيب'
+
+# Whole-message phrases: the ENTIRE normalised message must match
+# (fullmatch), never "starts with". The locale picks the reply language.
+whole_message:
+  greeting:
+    en:
+      - '(h+i+|he+l+o+|he+y+)( there| brew buddy)?'
+      - 'good (morning|afternoon|evening)'
+    hinglish:
+      - 'namaste'
+      - 'namaskar'
+      - 'salaam'
+    hi:
+      - 'नमस्ते'
+    ar:
+      - 'مرحبا'
+      - 'اهلا'
+      - 'أهلا'
+      - 'السلام عليكم'
+  thanks:   # also plain acknowledgements
+    en:
+      - '(ok |okay )?(thanks+|thank (you+|u+)|thx|ty)( (so much|a lot))?'
+      - 'ok+|okay|okie'
+    hinglish:
+      - 'shukriya'
+      - 'dhanyavaa?d'
+      - 'dhanyawaa?d'
+    hi:
+      - 'धन्यवाद'
+      - 'शुक्रिया'
+    ar:
+      - 'شكرا'
+      - 'شكرًا'
+      - 'شكرا جزيلا'
+  handoff:
+    en:
+      - '(agent|human|real person|customer (care|support|service))( please| pls)?'
+      - '(i want to |can i )?(talk|speak) to (a |an )?(human|agent|person|real person)( please| pls)?'
+      - 'connect me to (a |an )?(human|agent|person)( please| pls)?'
+    hinglish:
+      - '(insaan|agent) se baat (karao|karni hai|karwao)'
+
+# Emoji-only messages (the `match` view is empty for these).
+emoji:
+  thanks: ['👍', '🙏']
+  greeting: ['👋']
