@@ -71,13 +71,14 @@ def should_escalate(decision) -> str:
 
 
 class Pipeline:
-    def __init__(self, router=None, fake: bool = False):
+    def __init__(self, router=None, fake: bool = False, escalate: bool = True):
         if router is None:
             from router import Router
             router = Router()
         self.router = router
         self.kb_by_id = router.retriever.by_id
         self.fake = fake
+        self.escalate = escalate  # False = always the small model (ablation row)
 
     def answer(self, question: str) -> dict:
         start = time.time()
@@ -96,7 +97,7 @@ class Pipeline:
                     "model": "template", "escalated": "", "stop_reason": "template",
                     "latency_s": round(time.time() - start, 2)}
 
-        reason = should_escalate(d)
+        reason = should_escalate(d) if self.escalate else ""
         role = "escalation" if reason else "default"
         model = "fake" if self.fake else CFG["models"][role]
         r = call_llm(build_prompt(d, self.kb_by_id), question, model=model,
