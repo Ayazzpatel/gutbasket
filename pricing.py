@@ -1,6 +1,9 @@
 """Cost formula used for every number in the results table.
 
-cost_usd = (input_tokens * input_price_per_M + output_tokens * output_price_per_M) / 1,000,000
+cost_usd = ( uncached_input * input_price
+           + cache_read     * cache_read_price     (provider prompt cache hit)
+           + cache_write    * cache_write_price    (first time a prefix is cached)
+           + output         * output_price ) / 1,000,000      prices are per 1M tokens
 cost_inr = cost_usd * usd_inr
 cost per 1,000 questions = mean(cost_inr per question) * 1000
   (template / fast-path answers count as 0: no LLM call was made)
@@ -20,13 +23,28 @@ def model_config(alias: str) -> dict:
     return {"alias": alias, **CONFIG["models"][alias]}
 
 
-def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
+def _price(m: dict, key: str, tokens: int) -> float:
+    price = m.get(key)
+    if price is None:
+        if tokens:
+            raise ValueError(f"{m['alias']}: {tokens} tokens need {key}, which is not configured")
+        return 0.0
+    return tokens * price
+
+
+def cost_usd(model: str, input_tokens: int, output_tokens: int,
+             cache_read: int = 0, cache_write: int = 0) -> float:
+    """input_tokens = UNCACHED input only; cached parts are passed separately."""
     m = model_config(model)
-    return (input_tokens * m["input_per_m"] + output_tokens * m["output_per_m"]) / 1_000_000
+    return (_price(m, "input_per_m", input_tokens)
+            + _price(m, "cache_read_per_m", cache_read)
+            + _price(m, "cache_write_per_m", cache_write)
+            + _price(m, "output_per_m", output_tokens)) / 1_000_000
 
 
-def cost_inr(model: str, input_tokens: int, output_tokens: int) -> float:
-    return cost_usd(model, input_tokens, output_tokens) * CONFIG["usd_inr"]
+def cost_inr(model: str, input_tokens: int, output_tokens: int,
+             cache_read: int = 0, cache_write: int = 0) -> float:
+    return cost_usd(model, input_tokens, output_tokens, cache_read, cache_write) * CONFIG["usd_inr"]
 
 
 def per_1000_questions_inr(costs_inr: list[float]) -> float:

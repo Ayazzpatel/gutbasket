@@ -51,7 +51,8 @@ CONVERSE_RESPONSE = {
         {"text": "7 days."},
     ]}},
     "stopReason": "end_turn",
-    "usage": {"inputTokens": 1200, "outputTokens": 80, "totalTokens": 1280},
+    "usage": {"inputTokens": 7, "outputTokens": 80, "totalTokens": 1288,
+              "cacheReadInputTokens": 1181, "cacheWriteInputTokens": 20},
 }
 
 
@@ -59,16 +60,18 @@ def test_parse_converse_separates_reasoning_from_answer():
     out = llm.parse_converse(CONVERSE_RESPONSE)
     assert out["text"] == "Finish within 7 days."
     assert out["reasoning"] == "thinking..."
-    assert (out["input_tokens"], out["output_tokens"]) == (1200, 80)
+    assert (out["input_tokens"], out["output_tokens"]) == (7, 80)
+    assert (out["cache_read"], out["cache_write"]) == (1181, 20)
 
 
 class StubClient:
-    def __init__(self):
+    def __init__(self, response=CONVERSE_RESPONSE):
         self.kwargs = None
+        self.response = response
 
     def converse(self, **kwargs):
         self.kwargs = kwargs
-        return CONVERSE_RESPONSE
+        return self.response
 
 
 def test_bedrock_request_shape_and_cost(monkeypatch):
@@ -82,12 +85,29 @@ def test_bedrock_request_shape_and_cost(monkeypatch):
     assert stub.kwargs["inferenceConfig"] == {"maxTokens": 256}   # Kimi rejects temperature
     assert "additionalModelRequestFields" not in stub.kwargs   # empty extra -> omitted
     assert r.text == "Finish within 7 days." and r.model == "kimi-k3"
-    assert r.cost_inr == pytest.approx(cost_inr("kimi-k3", 1200, 80))
+    assert r.input_tokens == 7 + 1181 + 20          # total input includes cached parts
+    assert (r.cache_read_tokens, r.cache_write_tokens) == (1181, 20)
+    assert r.cost_inr == pytest.approx(cost_inr("kimi-k3", 7, 80, 1181, 20))
 
 
 def test_temperature_sent_when_configured(monkeypatch):
-    stub = StubClient()
+    no_cache = {**CONVERSE_RESPONSE, "usage": {"inputTokens": 30, "outputTokens": 17}}
+    stub = StubClient(no_cache)
     monkeypatch.setattr(llm, "_bedrock", lambda: stub)
     llm.call_llm("s", "u", model="default", max_tokens=100)
     assert stub.kwargs["modelId"] == "zai.glm-4.7-flash"
     assert stub.kwargs["inferenceConfig"] == {"maxTokens": 100, "temperature": 0.0}
+
+
+def test_cache_pricing_kimi():
+    # (7*3.30 + 1181*0.33 + 20*4.125 + 80*16.50) / 1e6
+    expected = (7 * 3.30 + 1181 * 0.33 + 20 * 4.125 + 80 * 16.50) / 1e6
+    assert cost_usd("kimi-k3", 7, 80, cache_read=1181, cache_write=20) == pytest.approx(expected)
+    # cached input is 10x cheaper than uncached input
+    assert cost_usd("kimi-k3", 0, 0, cache_read=1000) == pytest.approx(cost_usd("kimi-k3", 100, 0))
+
+
+def test_unknown_cache_price_raises_instead_of_undercounting():
+    assert cost_usd("glm-4.7-flash", 100, 10) > 0                 # no cache tokens: fine
+    with pytest.raises(ValueError):
+        cost_usd("glm-4.7-flash", 100, 10, cache_read=500)

@@ -21,13 +21,15 @@ load_dotenv()
 @dataclass(frozen=True)
 class LLMResult:
     text: str
-    input_tokens: int
-    output_tokens: int
+    input_tokens: int            # TOTAL input = uncached + cache_read + cache_write
+    output_tokens: int           # includes reasoning tokens
     latency_s: float
     model: str
     cost_inr: float
     stop_reason: str = ""
     reasoning: str = ""          # reasoning/thinking text, if the model returned any
+    cache_read_tokens: int = 0
+    cache_write_tokens: int = 0
     raw_usage: dict = field(default_factory=dict)
 
 
@@ -39,7 +41,7 @@ def _fake(system: str, user: str, max_tokens: int, extra: dict) -> dict:
     return {
         "text": text, "reasoning": "", "stop_reason": "end_turn",
         "input_tokens": (len(system) + len(user)) // 4, "output_tokens": len(text) // 4,
-        "raw_usage": {"estimated": True},
+        "cache_read": 0, "cache_write": 0, "raw_usage": {"estimated": True},
     }
 
 
@@ -61,7 +63,12 @@ def _bedrock():
 
 
 def parse_converse(resp: dict) -> dict:
-    """Pull answer text, reasoning and usage out of a Bedrock Converse response."""
+    """Pull answer text, reasoning and usage out of a Bedrock Converse response.
+
+    Bedrock reports cached prompt tokens SEPARATELY from inputTokens: with an
+    automatic prompt cache, inputTokens can be 7 while 1,181 more were read from
+    cache. Reading only inputTokens undercounts input ~170x.
+    """
     text, reasoning = [], []
     for block in resp["output"]["message"]["content"]:
         if "text" in block:
@@ -73,7 +80,10 @@ def parse_converse(resp: dict) -> dict:
     return {
         "text": "".join(text).strip(), "reasoning": "".join(reasoning),
         "stop_reason": resp.get("stopReason", ""),
-        "input_tokens": usage.get("inputTokens", 0), "output_tokens": usage.get("outputTokens", 0),
+        "input_tokens": usage.get("inputTokens", 0),            # uncached part only
+        "output_tokens": usage.get("outputTokens", 0),
+        "cache_read": usage.get("cacheReadInputTokens", 0),
+        "cache_write": usage.get("cacheWriteInputTokens", 0),
         "raw_usage": usage,
     }
 
@@ -106,9 +116,13 @@ def call_llm(system: str, user: str, model: str = "default", max_tokens: int = 1
                             m.get("temperature"))
     else:
         raise ValueError(f"unknown provider {CONFIG['provider']!r}")
+    total_in = out["input_tokens"] + out["cache_read"] + out["cache_write"]
     return LLMResult(
-        text=out["text"], input_tokens=out["input_tokens"], output_tokens=out["output_tokens"],
+        text=out["text"], input_tokens=total_in, output_tokens=out["output_tokens"],
         latency_s=round(time.time() - start, 3), model=m["alias"],
-        cost_inr=cost_inr(m["alias"], out["input_tokens"], out["output_tokens"]),
-        stop_reason=out["stop_reason"], reasoning=out["reasoning"], raw_usage=out["raw_usage"],
+        cost_inr=cost_inr(m["alias"], out["input_tokens"], out["output_tokens"],
+                          out["cache_read"], out["cache_write"]),
+        stop_reason=out["stop_reason"], reasoning=out["reasoning"],
+        cache_read_tokens=out["cache_read"], cache_write_tokens=out["cache_write"],
+        raw_usage=out["raw_usage"],
     )
