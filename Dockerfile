@@ -20,6 +20,8 @@ RUN pip install -r requirements.txt
 COPY embedder.py ./
 COPY config/retrieval.yaml config/
 RUN python -c "from huggingface_hub import snapshot_download; from embedder import _MODEL_FILES; snapshot_download('BAAI/bge-m3', allow_patterns=_MODEL_FILES)"
+# The model is baked in: never contact Hugging Face at runtime.
+ENV HF_HUB_OFFLINE=1
 
 COPY . .
 COPY --from=web /web/dist web/dist
