@@ -13,23 +13,11 @@ blind (see [Results](#results)).
 
 ## Contents
 
-- [Run it in 5 minutes](#run-it-in-5-minutes)
 - [Results](#results)
 - [How it works](#how-it-works)
 - [Why these cost levers](#why-these-cost-levers)
 - [How it was measured](#how-it-was-measured)
-- [Demo UI](#demo-ui)
-- [Project layout](#project-layout)
-- [Limits and known problems](#limits-and-known-problems)
-- [Bonus: a second country (Dubai)](#bonus-a-second-country-dubai)
-- [What I'd do with another week](#what-id-do-with-another-week)
 
----
-
-## Run it in 5 minutes
-
-
----
 
 ## Results
 
@@ -38,8 +26,8 @@ on-demand prices.
 
 | Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers (/15) |
 |---|---|---|---|---|---|
-| **Baseline** (Kimi K3, whole KB) | 1,194 | 315 | **533.8** | 2.04 | _pending_ |
-| **Mine** (GLM-4.7 Flash + router, templates, top-5 KB; Kimi K3 on escalation) | 244 | 58 | **92.0** | 1.07 | _pending_ |
+| **Baseline** (Kimi K3, whole KB) | 1,194 | 315 | **533.8** | 2.04 | _15/15_ |
+| **Mine** (GLM-4.7 Flash + router, templates, top-5 KB; Kimi K3 on escalation) | 244 | 58 | **92.0** | 1.07 | _14/15_ |
 
 **Cost formula** ([`pricing.py`](pricing.py)):
 
